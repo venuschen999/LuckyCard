@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LuckyCard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F6EFE2; --surface:#FFFAF1; --surface-2:#EFE5D3;
+  --ink:#2B1830; --ink-soft:#5E4862; --muted:#77647A;
+  --plum:#4A2352; --plum-hover:#5C2F66; --on-plum:#FBF4E8; --plum-tint:#F1E5EF;
+  --line:#E3D5BF; --line-strong:#C7B197;
+  --gold:#A47B38; --danger:#9B302B; --danger-bg:#F8E7E3; --danger-line:#E5B6AF;
+  --success:#3B6529; --success-bg:#E8F0DE; --success-line:#B9D3A8;
+  --card-paper:#FFFCF5; --card-ink:#4A2352; --card-ink-soft:#7B5F7F; --card-gold:#B48A45;
+  --card-back:#4A2352; --card-back-edge:#2E1533;
+  --serif:"Newsreader", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans:"Figtree", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top, 0px);
+  padding-bottom:env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#1B1320; --surface:#251A2B; --surface-2:#2F2236;
+    --ink:#F2E8EF; --ink-soft:#D2BFD0; --muted:#A994A8;
+    --plum:#DDBDE4; --plum-hover:#EACFF0; --on-plum:#24142A; --plum-tint:#33243B;
+    --line:#3B2D43; --line-strong:#5A4764;
+    --gold:#D9B776; --danger:#F2A69F; --danger-bg:#3A1E23; --danger-line:#6B3A3E;
+    --success:#AAD290; --success-bg:#1F2D1C; --success-line:#3F5C35;
+    --card-paper:#F6EDDF; --card-ink:#4A2352; --card-ink-soft:#7B5F7F; --card-gold:#B48A45;
+    --card-back:#3E1D46; --card-back-edge:#140A18;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#1B1320; --surface:#251A2B; --surface-2:#2F2236;
+  --ink:#F2E8EF; --ink-soft:#D2BFD0; --muted:#A994A8;
+  --plum:#DDBDE4; --plum-hover:#EACFF0; --on-plum:#24142A; --plum-tint:#33243B;
+  --line:#3B2D43; --line-strong:#5A4764;
+  --gold:#D9B776; --danger:#F2A69F; --danger-bg:#3A1E23; --danger-line:#6B3A3E;
+  --success:#AAD290; --success-bg:#1F2D1C; --success-line:#3F5C35;
+  --card-paper:#F6EDDF; --card-ink:#4A2352; --card-ink-soft:#7B5F7F; --card-gold:#B48A45;
+  --card-back:#3E1D46; --card-back-edge:#140A18;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top, 0px)}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-text-size-adjust:100%;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:10;background:var(--bg)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+.topbar{position:sticky;top:env(safe-area-inset-top, 0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:720px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:8px;background:none;border:0;padding:6px 0;min-height:44px;font-family:var(--serif);font-size:21px;font-weight:500;color:var(--plum)}
+.brand svg{width:22px;height:22px}
+.nav{display:flex;gap:4px}
+.nav button{background:none;border:0;border-radius:10px;padding:0 12px;min-height:44px;font-size:15px;color:var(--ink-soft)}
+.nav button[aria-current="page"]{background:var(--plum-tint);color:var(--plum);font-weight:500}
+
+.page{max-width:720px;margin:0 auto;padding:28px 20px 56px}
+.view-title{font-family:var(--serif);font-weight:500;font-size:clamp(28px,6vw,38px);line-height:1.15;color:var(--plum);margin:0 0 10px;letter-spacing:-.01em}
+.view-title:focus{outline:none}
+.lede{color:var(--ink-soft);margin:0 0 24px;max-width:58ch}
+.meta{color:var(--muted);font-size:14px;margin:0 0 6px}
+
+.hero{position:relative;padding-top:8px}
+.hero .constellation{position:absolute;right:0;top:-6px;width:150px;height:auto;color:var(--gold);opacity:.55;pointer-events:none}
+.hero .view-title,.hero .lede{position:relative;max-width:calc(100% - 90px)}
+@media (max-width:480px){.hero .constellation{width:96px;opacity:.4}.hero .view-title,.hero .lede{max-width:100%}.hero .view-title{padding-right:70px}}
+
+.field-label{display:block;font-weight:500;margin:0 0 8px;color:var(--ink)}
+textarea{width:100%;border:1px solid var(--line-strong);background:var(--surface);border-radius:12px;padding:14px;font-size:17px;line-height:1.5;resize:vertical;min-height:110px}
+textarea:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:transparent}
+textarea[aria-invalid="true"]{border-color:var(--danger)}
+.field-meta{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);margin:6px 0 22px;min-height:20px}
+.field-error{color:var(--danger);font-size:14px}
+
+fieldset{border:0;margin:0 0 26px;padding:0;min-width:0}
+.spreads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.spreads legend{grid-column:1/-1;padding:0}
+.spread{position:relative;display:flex;flex-direction:column;gap:2px;border:1px solid var(--line-strong);border-radius:14px;background:var(--surface);padding:14px;cursor:pointer;min-height:44px}
+.spread input{position:absolute;opacity:0;pointer-events:none}
+.spread.is-on{border:2px solid var(--plum);padding:13px;background:var(--plum-tint)}
+.spread:has(input:focus-visible){outline:2px solid var(--gold);outline-offset:2px}
+.spread-art{display:flex;gap:4px;height:34px;margin-bottom:8px}
+.spread-art i{display:block;width:22px;height:34px;border-radius:4px;background:var(--plum);opacity:.85}
+.spread-name{font-weight:500;color:var(--plum)}
+.spread-desc{font-size:14px;color:var(--ink-soft)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:12px;font-size:16px;font-weight:500;border:1px solid transparent;text-decoration:none;white-space:nowrap}
+.btn svg{width:18px;height:18px;flex:none}
+.btn-primary{background:var(--plum);color:var(--on-plum)}
+.btn-primary:hover{background:var(--plum-hover)}
+.btn-primary[aria-disabled="true"]{opacity:.55}
+.btn-secondary{background:transparent;border-color:var(--line-strong);color:var(--plum)}
+.btn-secondary:hover{background:var(--plum-tint)}
+.btn-ghost{background:transparent;color:var(--ink-soft)}
+.btn-ghost:hover{background:var(--surface-2)}
+.btn-danger-outline{background:transparent;border-color:var(--danger-line);color:var(--danger)}
+.btn-danger{background:var(--danger);color:var(--surface)}
+.btn-block{width:100%}
+.btn-row{display:flex;flex-wrap:wrap;gap:10px}
+.btn-row .btn{flex:1 1 auto}
+.footnote{font-size:13px;color:var(--muted);margin:14px 0 0;text-align:center}
+.link-back{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0 4px 0 0;min-height:44px;color:var(--plum);font-size:15px;margin:-8px 0 8px}
+.link-back svg{width:18px;height:18px}
+
+.notice{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;margin:0 0 18px;border:1px solid var(--line);background:var(--surface)}
+.notice svg{flex:none;width:18px;height:18px;margin-top:2px}
+.notice-info{background:var(--plum-tint);border-color:transparent;color:var(--ink-soft)}
+.notice-info svg{color:var(--plum)}
+.notice-error{background:var(--danger-bg);border-color:var(--danger-line);color:var(--danger)}
+.notice-success{background:var(--success-bg);border-color:var(--success-line);color:var(--success)}
+.notice strong{display:block;font-weight:600}
+
+.q-echo{font-family:var(--serif);font-style:italic;font-size:18px;color:var(--ink-soft);margin:0 0 6px;overflow-wrap:anywhere}
+.fan{margin:4px -8px 0;padding-top:6px}
+.arc{display:block;width:100%;height:auto;overflow:visible}
+.fan-two .arc + .arc{margin-top:-14px}
+.fan-card{cursor:pointer;transition:transform .2s ease;outline:none}
+.fan-card .cb-bg{fill:var(--card-back);stroke:var(--card-back-edge);stroke-width:1}
+.fan-card .cb-line{fill:none;stroke:var(--card-gold);stroke-width:.9}
+.fan-card .cb-star{fill:var(--card-gold)}
+.fan-card.is-picked{transform:translateY(-24px)}
+.fan-card.is-picked .cb-bg{stroke:var(--gold);stroke-width:3.5}
+.fan-card:focus-visible .cb-bg{stroke:var(--gold);stroke-width:3;stroke-dasharray:6 4}
+@media (hover:hover){.fan-card:not(.is-picked):hover{transform:translateY(-7px)}}
+.pick-dot{fill:var(--card-gold)}
+.pick-num{fill:#2A1430;font-family:var(--sans);font-size:13px;font-weight:600}
+.draw-hint{text-align:center;color:var(--ink-soft);font-size:14px;min-height:22px;margin:10px 0 12px}
+.draw-bar{position:sticky;bottom:0;background:var(--bg);padding:12px 0 calc(12px + env(safe-area-inset-bottom, 0px));border-top:1px solid var(--line);margin-top:8px}
+.slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.slot{border:1px dashed var(--line-strong);border-radius:10px;padding:6px 8px;text-align:center;font-size:13px;color:var(--muted);min-height:48px;display:flex;flex-direction:column;justify-content:center}
+.slot b{font-weight:500;color:var(--ink-soft)}
+.slot.is-filled{border:1px solid var(--plum);background:var(--plum-tint);color:var(--plum)}
+.slot.is-filled b{color:var(--plum)}
+
+.question-title{font-size:clamp(24px,5vw,32px);overflow-wrap:anywhere}
+.spread-cards{display:grid;gap:16px;margin:22px 0 26px;justify-content:center}
+.spread-cards.n1{grid-template-columns:minmax(0,180px)}
+.spread-cards.n3{grid-template-columns:repeat(3,minmax(0,180px))}
+.spread-card{margin:0;text-align:center;perspective:900px}
+.spread-pos{font-size:13px;color:var(--muted);margin:0 0 6px}
+.card-shell{display:block}
+.card-shell.animate{animation:flip .7s cubic-bezier(.2,.7,.2,1) both}
+@keyframes flip{from{transform:rotateY(90deg);opacity:0}to{transform:rotateY(0);opacity:1}}
+.card-face{display:block;width:100%;height:auto;filter:drop-shadow(0 1px 0 var(--line))}
+.card-face.is-reversed{transform:rotate(180deg)}
+.cf-paper{fill:var(--card-paper);stroke:var(--card-ink);stroke-width:1.5}
+.cf-line{fill:none;stroke:var(--card-gold);stroke-width:.8}
+.cf-corner{fill:var(--card-gold)}
+.cf-num{font-family:var(--serif);font-size:14px;fill:var(--card-ink)}
+.cf-sub{font-family:var(--sans);font-size:9px;letter-spacing:.04em;fill:var(--card-ink-soft)}
+.cf-glyph{color:var(--card-ink)}
+.card-name{font-family:var(--serif);font-weight:500;font-size:17px;color:var(--plum);margin:8px 0 2px;line-height:1.25}
+.orient{display:inline-block;font-size:12px;color:var(--muted)}
+.orient.rev{background:var(--plum-tint);color:var(--plum);border-radius:6px;padding:1px 8px;font-weight:500}
+@media (max-width:420px){.spread-cards{gap:10px}.card-name{font-size:15px}}
+
+.status-panel{border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:22px 18px;text-align:center;margin:0 0 20px}
+.status-panel p{margin:4px 0 0}
+.moon-loader{width:34px;height:34px;margin:0 auto 6px;color:var(--plum)}
+.moon-loader .shade{animation:wax 2.4s ease-in-out infinite;transform-origin:17px 17px}
+@keyframes wax{0%{transform:translateX(0)}50%{transform:translateX(30px)}100%{transform:translateX(0)}}
+
+.interp{margin:0 0 26px}
+.interp h2{font-family:var(--serif);font-weight:500;font-size:22px;color:var(--plum);margin:0 0 10px}
+.interp .overview{font-family:var(--serif);font-size:18px;line-height:1.65;margin:0 0 22px;max-width:62ch}
+.answer{background:var(--plum-tint);border-radius:14px;padding:18px 20px;margin:0 0 26px}
+.answer h2{margin:0 0 6px}
+.answer p{font-family:var(--serif);font-size:20px;line-height:1.55;margin:0;color:var(--ink);max-width:60ch}
+.outlook{border-top:1px solid var(--line);padding:18px 0 4px}
+.outlook p{font-family:var(--serif);font-size:17px;line-height:1.65;margin:0 0 12px;max-width:62ch}
+.card-read{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.card-read .mini{width:64px}
+.card-read h3{font-family:var(--serif);font-weight:500;font-size:18px;margin:0;color:var(--plum);line-height:1.3}
+.card-read .pos{font-size:13px;color:var(--muted);margin:0}
+.card-read p.meaning{margin:6px 0 0;max-width:62ch;font-family:var(--serif);font-size:17px;line-height:1.65}
+.questions{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:8px 0 18px}
+.questions h2{font-size:19px;margin-bottom:8px}
+.questions ul{list-style:none;margin:0;padding:0}
+.questions li{position:relative;padding-left:22px;margin:8px 0}
+.questions li::before{content:"✦";position:absolute;left:0;top:0;color:var(--gold);font-size:13px;line-height:1.9}
+.closing{font-family:var(--serif);font-style:italic;color:var(--ink-soft);margin:0 0 6px}
+.disclaimer{font-size:13px;color:var(--muted);margin:0}
+
+.save-area{border-top:1px solid var(--line);padding-top:18px}
+.live{min-height:0}
+
+.entries{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.entry-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 4px;min-height:64px}
+.entry-btn:hover{background:var(--surface)}
+.entry-btn .txt{flex:1;min-width:0}
+.entry-btn .q{display:block;font-family:var(--serif);font-size:18px;color:var(--ink);line-height:1.35;overflow-wrap:anywhere}
+.entry-btn .d{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--muted);margin-bottom:2px}
+.entry-btn .tag{color:var(--plum);font-weight:500}
+.entry-btn svg{flex:none;width:20px;height:20px;color:var(--muted)}
+.empty{text-align:center;padding:36px 12px 20px}
+.empty svg.big{width:44px;height:44px;color:var(--gold);margin-bottom:8px}
+.empty h2{font-family:var(--serif);font-weight:500;font-size:24px;color:var(--plum);margin:0 0 6px}
+.empty p{color:var(--ink-soft);margin:0 auto 18px;max-width:40ch}
+
+.reflection{margin:6px 0 26px;padding-top:18px;border-top:1px solid var(--line)}
+.reflection h2{font-family:var(--serif);font-weight:500;font-size:22px;color:var(--plum);margin:0 0 4px}
+.reflection .hint{font-size:14px;color:var(--ink-soft);margin:0 0 10px}
+.danger-zone{border-top:1px solid var(--line);padding-top:18px}
+
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(27,12,30,.55);display:flex;align-items:center;justify-content:center;padding:20px}
+.dialog{background:var(--surface);color:var(--ink);border-radius:16px;padding:22px;max-width:420px;width:100%;border:1px solid var(--line)}
+.dialog h2{font-family:var(--serif);font-weight:500;font-size:22px;color:var(--plum);margin:0 0 8px}
+.dialog p{margin:0 0 16px;color:var(--ink-soft);overflow-wrap:anywhere}
+
+@media (max-width:480px){
+  .page{padding:20px 16px 48px}
+  .topbar-inner{padding:6px 12px}
+  .nav button{padding:0 10px;font-size:14px}
+  .brand{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){
+  .card-shell.animate,.moon-loader .shade{animation:none}
+  .fan-card{transition:none}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<noscript><p style="padding:20px">LuckyCard needs JavaScript to run.</p></noscript>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/htm@3.1.1/dist/htm.umd.js"></script>
+<script>
+(function () {
+"use strict";
+const { useState, useEffect, useRef, useCallback } = React;
+const html = htm.bind(React.createElement);
+
+/* ---------------- Deck: 78 cards ---------------- */
+const MAJORS = ["The Fool","The Magician","The High Priestess","The Empress","The Emperor","The Hierophant","The Lovers","The Chariot","Strength","The Hermit","Wheel of Fortune","Justice","The Hanged Man","Death","Temperance","The Devil","The Tower","The Star","The Moon","The Sun","Judgement","The World"];
+const SUITS = ["Wands","Cups","Swords","Pentacles"];
+const RANKS = ["Ace","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Page","Knight","Queen","King"];
+const DECK = [];
+MAJORS.forEach((name, n) => DECK.push({ id: n, name, arcana: "major", number: n }));
+SUITS.forEach((suit, s) => RANKS.forEach((rank, r) => {
+  DECK.push({ id: DECK.length, name: rank + " of " + suit, arcana: "minor", suit, suitIndex: s, rank: r + 1 });
+}));
+const FAN_SIZE = 22;
+const POSITIONS = { one: ["Your card"], three: ["Card 1", "Card 2", "Card 3"] };
+const SPREAD_LABEL = { one: "One-card spread", three: "Three-card spread" };
+
+function roman(n) {
+  if (n === 0) return "0";
+  const map = [[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];
+  let out = "";
+  for (const [v, s] of map) while (n >= v) { out += s; n -= v; }
+  return out;
+}
+function topLabel(c) {
+  if (c.arcana === "major") return roman(c.number);
+  if (c.rank === 1) return "Ace";
+  if (c.rank <= 10) return roman(c.rank);
+  return RANKS[c.rank - 1];
+}
+
+/* ---------------- Randomness ---------------- */
+function randInt(n) {
+  const buf = new Uint32Array(1);
+  const limit = Math.floor(0x100000000 / n) * n;
+  let x;
+  do { crypto.getRandomValues(buf); x = buf[0]; } while (x >= limit);
+  return x % n;
+}
+function shuffleDeck() {
+  const cards = DECK.map(c => ({ cardId: c.id, reversed: randInt(2) === 1 }));
+  for (let i = cards.length - 1; i > 0; i--) {
+    const j = randInt(i + 1);
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
+  return cards.slice(0, FAN_SIZE);
+}
+function newId() {
+  const b = new Uint32Array(2); crypto.getRandomValues(b);
+  return "r_" + Date.now().toString(36) + "_" + b[0].toString(36) + b[1].toString(36);
+}
+
+/* ---------------- Storage (localStorage) ---------------- */
+const STORE_KEY = "luckycard:readings:v1";
+function isValidReading(r) {
+  return r && typeof r.id === "string" && typeof r.question === "string" && typeof r.createdAt === "string" &&
+    (r.spread === "one" || r.spread === "three") && Array.isArray(r.cards) && r.cards.length > 0 &&
+    r.interpretation && typeof r.interpretation.overview === "string";
+}
+function sortNewest(list) { return [...list].sort((a, b) => b.createdAt.localeCompare(a.createdAt)); }
+function readAll() {
+  const raw = localStorage.getItem(STORE_KEY);
+  if (!raw) return [];
+  const data = JSON.parse(raw);
+  if (!Array.isArray(data)) throw new Error("corrupt");
+  return data.filter(isValidReading);
+}
+function writeAll(list) {
+  const s = JSON.stringify(list);
+  localStorage.setItem(STORE_KEY, s);
+  if (localStorage.getItem(STORE_KEY) !== s) throw new Error("verify_failed");
+}
+const store = {
+  load() { return sortNewest(readAll()); },
+  upsert(reading) {
+    const list = readAll();
+    const i = list.findIndex(r => r.id === reading.id);
+    if (i >= 0) {
+      const prev = list[i];
+      list[i] = { ...reading, reflection: prev.reflection || "", reflectionUpdatedAt: prev.reflectionUpdatedAt || null };
+    } else {
+      list.push({ ...reading, reflection: "", reflectionUpdatedAt: null });
+    }
+    writeAll(list);
+    return { list: sortNewest(list), existed: i >= 0 };
+  },
+  updateReflection(id, text) {
+    const list = readAll();
+    const i = list.findIndex(r => r.id === id);
+    if (i < 0) throw new Error("missing");
+    list[i] = { ...list[i], reflection: text, reflectionUpdatedAt: new Date().toISOString() };
+    writeAll(list);
+    return sortNewest(list);
+  },
+  remove(id) {
+    const list = readAll().filter(r => r.id !== id);
+    writeAll(list);
+    if (readAll().some(r => r.id === id)) throw new Error("verify_failed");
+    return sortNewest(list);
+  }
+};
+function storageErrorText(e) {
+  if (e && (e.name === "QuotaExceededError" || e.code === 22)) return "Browser storage is full. Delete an older reading or free up space, then try again.";
+  if (e && e.message === "corrupt") return "Your saved journal data couldn’t be read, so nothing was changed.";
+  if (e && e.message === "missing") return "This reading isn’t in your journal anymore. It may have been deleted in another tab.";
+  return "Browser storage is unavailable or blocked (for example, in some private windows). Nothing was saved.";
+}
+
+/* ---------------- LuckyCard API (server/) ---------------- */
+// The browser never talks to Claude directly. It sends the question and the drawn
+// card IDs to the LuckyCard server, which holds the API key and calls Claude.
+async function checkServer() {
+  try {
+    const res = await fetch("/api/health", { headers: { Accept: "application/json" } });
+    if (!res.ok) return "offline";
+    const data = await res.json();
+    return data.ai ? "ready" : "unavailable";
+  } catch (_) {
+    return "offline";
+  }
+}
+async function requestInterpretation(reading) {
+  let res;
+  try {
+    res = await fetch("/api/interpret", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        question: reading.question,
+        spread: reading.spread,
+        cards: reading.cards.map(c => ({ cardId: c.cardId, reversed: c.reversed }))
+      })
+    });
+  } catch (_) {
+    const e = new Error("network"); e.code = "network"; throw e;
+  }
+  let data = null;
+  try { data = await res.json(); } catch (_) { /* non-JSON error page */ }
+  if (!res.ok || !data || !data.interpretation) {
+    const e = new Error("api");
+    e.code = (data && data.error && data.error.code) || (res.status === 429 ? "rate_limited" : "upstream_error");
+    throw e;
+  }
+  return data.interpretation;
+}
+function genErrorText(code) {
+  const kept = " Your question and cards are kept.";
+  switch (code) {
+    case "unavailable": case "config_error": return { title: "Interpretations aren’t set up on this server", body: "The LuckyCard server doesn’t have a working Claude API key, so a reading can’t be generated." + kept };
+    case "network": return { title: "Couldn’t reach the LuckyCard server", body: "Check your connection, then try again." + kept };
+    case "rate_limited": return { title: "Too many readings in a short time", body: "Wait a few minutes, then try again." + kept };
+    case "overloaded": return { title: "Claude is busy right now", body: "Wait a moment, then try again." + kept };
+    case "refused": return { title: "Claude couldn’t interpret this question", body: "Try again, or start a new reading with the question phrased differently." };
+    case "invalid_request": return { title: "The reading request wasn’t valid", body: "Start a new reading and try again." };
+    case "mismatch": case "invalid_json": case "empty_completion": return { title: "The interpretation came back incomplete", body: "It didn’t match your cards or was cut short, so it wasn’t shown." + kept + " Try again." };
+    default: return { title: "Couldn’t generate your interpretation", body: "Something went wrong reaching Claude." + kept + " Try again." };
+  }
+}
+
+/* ---------------- Formatting ---------------- */
+function fmtDate(iso) { return new Date(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }); }
+function fmtTime(iso) { return new Date(iso).toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }); }
+
+function useMedia(q) {
+  const get = () => typeof window.matchMedia === "function" && window.matchMedia(q).matches;
+  const [m, setM] = useState(get);
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia(q);
+    const on = () => setM(mq.matches);
+    mq.addEventListener ? mq.addEventListener("change", on) : mq.addListener(on);
+    return () => { mq.removeEventListener ? mq.removeEventListener("change", on) : mq.removeListener(on); };
+  }, [q]);
+  return m;
+}
+
+/* ---------------- Icons and art ---------------- */
+function starPoints(cx, cy, ro, ri, n, rot) {
+  rot = rot === undefined ? -90 : rot;
+  const pts = [];
+  for (let i = 0; i < n * 2; i++) {
+    const r = i % 2 ? ri : ro;
+    const a = (rot + i * 180 / n) * Math.PI / 180;
+    pts.push((cx + r * Math.cos(a)).toFixed(1) + "," + (cy + r * Math.sin(a)).toFixed(1));
+  }
+  return pts.join(" ");
+}
+const Icon = {
+  back: html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>`,
+  chevron: html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>`,
+  info: html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>`,
+  alert: html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5h.01"/></svg>`,
+  check: html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`,
+  shuffle: html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M16 4h4v4M20 4l-6.5 6.5M4 20l6-6M16 20h4v-4M20 20L4 4"/></svg>`,
+  refresh: html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg>`,
+  bookmark: html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true"><path d="M7 4h10v16l-5-4-5 4z"/></svg>`,
+  trash: html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>`,
+  logo: html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3.5a8.5 8.5 0 1 0 5.6 13.9A7 7 0 0 1 15 3.5z" fill="currentColor"/><polygon points=${starPoints(18.5, 7, 3, 1.1, 4)} style=${{ fill: "var(--gold)" }}/></svg>`
+};
+function Constellation() {
+  const pts = [[18,70],[48,40],[86,52],[112,22],[140,46],[124,86]];
+  return html`<svg className="constellation" viewBox="0 0 160 110" aria-hidden="true">
+    <polyline points=${pts.map(p => p.join(",")).join(" ")} fill="none" stroke="currentColor" strokeWidth="0.8" strokeDasharray="2 3"/>
+    ${pts.map((p, i) => html`<polygon key=${i} points=${starPoints(p[0], p[1], i === 3 ? 5 : 3, i === 3 ? 1.6 : 1, 4)} fill="currentColor"/>`)}
+    <path d="M30 18a10 10 0 1 0 8 16 8 8 0 0 1-8-16z" fill="currentColor" opacity=".7"/>
+  </svg>`;
+}
+
+const S = (p) => html`<path d=${p}/>`;
+const MAJOR_GLYPHS = [
+  html`<g><path d="M74 40A26 26 0 1 1 60 26"/><circle cx="73" cy="24" r="3.5" fill="currentColor" stroke="none"/></g>`,
+  S("M50 50C35 30 15 30 15 50C15 70 35 70 50 50C65 30 85 30 85 50C85 70 65 70 50 50Z"),
+  html`<g><rect x="16" y="20" width="10" height="62"/><rect x="74" y="20" width="10" height="62"/><path d="M58 36A15 15 0 1 0 58 64A11 11 0 1 1 58 36Z"/></g>`,
+  html`<g><circle cx="50" cy="38" r="17"/><path d="M50 55V86M37 72H63"/></g>`,
+  html`<g><rect x="28" y="44" width="44" height="40"/><path d="M28 44L34 24L50 36L66 24L72 44"/></g>`,
+  S("M50 14V88M38 30H62M32 45H68M26 60H74"),
+  html`<g><circle cx="39" cy="50" r="19"/><circle cx="61" cy="50" r="19"/></g>`,
+  html`<g><rect x="24" y="28" width="52" height="34" rx="3"/><circle cx="34" cy="72" r="9"/><circle cx="66" cy="72" r="9"/><polygon points=${starPoints(50, 45, 8, 3.5, 5)}/></g>`,
+  html`<g><path d="M50 26C42 15 30 15 30 26C30 37 42 37 50 26C58 15 70 15 70 26C70 37 58 37 50 26Z"/><circle cx="50" cy="64" r="20"/></g>`,
+  html`<g><path d="M30 14V88M30 30H60V40"/><polygon points="52,40 68,40 73,53 68,66 52,66 47,53"/><polygon points=${starPoints(60, 53, 6, 2.5, 5)} fill="currentColor"/></g>`,
+  html`<g><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="8"/>${[0,1,2,3,4,5,6,7].map(k => { const a = k * Math.PI / 4; return html`<line key=${k} x1=${(50 + 8 * Math.cos(a)).toFixed(1)} y1=${(50 + 8 * Math.sin(a)).toFixed(1)} x2=${(50 + 30 * Math.cos(a)).toFixed(1)} y2=${(50 + 30 * Math.sin(a)).toFixed(1)}/>`; })}</g>`,
+  html`<g><path d="M50 18V84M24 30H76M38 84H62M24 30L14 54M24 30L34 54M76 30L66 54M76 30L86 54"/><path d="M12 54Q24 66 36 54Z"/><path d="M64 54Q76 66 88 54Z"/></g>`,
+  html`<g><path d="M18 18H82M50 18V38"/><path d="M36 38H64L50 64Z"/><circle cx="50" cy="76" r="8"/></g>`,
+  html`<g><path d="M14 70H86M28 70A22 22 0 0 1 72 70"/>${[-150,-120,-90,-60,-30].map(d => { const a = d * Math.PI / 180; return html`<line key=${d} x1=${(50 + 28 * Math.cos(a)).toFixed(1)} y1=${(70 + 28 * Math.sin(a)).toFixed(1)} x2=${(50 + 38 * Math.cos(a)).toFixed(1)} y2=${(70 + 38 * Math.sin(a)).toFixed(1)}/>`; })}</g>`,
+  html`<g><rect x="24" y="24" width="52" height="52"/><polygon points="50,32 70,68 30,68"/></g>`,
+  html`<g><circle cx="50" cy="50" r="30"/><polygon points=${starPoints(50, 50, 26, 10, 5, 90)}/></g>`,
+  html`<g><path d="M36 88V34H64V88M36 34V26H42V34M47 34V26H53V34M58 34V26H64V34"/><path d="M80 8L66 28L76 30L62 50"/></g>`,
+  html`<g><polygon points=${starPoints(50, 46, 32, 11, 8)}/><circle cx="22" cy="84" r="2.5" fill="currentColor"/><circle cx="78" cy="84" r="2.5" fill="currentColor"/><circle cx="50" cy="90" r="2.5" fill="currentColor"/></g>`,
+  S("M62 20A31 31 0 1 0 62 80A25 25 0 1 1 62 20Z"),
+  html`<g><circle cx="50" cy="50" r="16"/>${[0,1,2,3,4,5,6,7,8,9,10,11].map(k => { const a = k * Math.PI / 6; return html`<line key=${k} x1=${(50 + 22 * Math.cos(a)).toFixed(1)} y1=${(50 + 22 * Math.sin(a)).toFixed(1)} x2=${(50 + 32 * Math.cos(a)).toFixed(1)} y2=${(50 + 32 * Math.sin(a)).toFixed(1)}/>`; })}</g>`,
+  html`<g><path d="M16 76L60 48L66 32L84 56L66 56Z"/><path d="M72 22Q78 16 84 22M78 12Q86 6 92 14"/></g>`,
+  html`<g><ellipse cx="50" cy="50" rx="22" ry="32"/><circle cx="16" cy="16" r="4"/><circle cx="84" cy="16" r="4"/><circle cx="16" cy="84" r="4"/><circle cx="84" cy="84" r="4"/></g>`
+];
+const SUIT_GLYPHS = [
+  S("M12 2V22M12 8Q17 5 19 9M12 14Q7 11 5 15"),
+  S("M5 3H19Q19 13 12 14Q5 13 5 3ZM12 14V19M7 21H17"),
+  S("M12 1L14 4V16H10V4ZM5 16H19M12 16V23"),
+  html`<g><circle cx="12" cy="12" r="10"/><polygon points=${starPoints(12, 12, 7.5, 3, 5)}/></g>`
+];
+function suitAt(si, x, y, s, key) {
+  return html`<g key=${key} transform=${"translate(" + (x - 12 * s).toFixed(1) + " " + (y - 12 * s).toFixed(1) + ") scale(" + s + ")"} strokeWidth=${(2.2 / s).toFixed(2)}>${SUIT_GLYPHS[si]}</g>`;
+}
+function minorArt(c) {
+  if (c.rank === 1) return suitAt(c.suitIndex, 60, 102, 2.7, "a");
+  if (c.rank <= 10) {
+    const n = c.rank, cols = n <= 3 ? 1 : 2, rows = Math.ceil(n / cols);
+    const s = n <= 3 ? 1.3 : n <= 6 ? 1.1 : 0.88;
+    const out = [];
+    for (let k = 0; k < n; k++) {
+      const row = Math.floor(k / cols);
+      const y = rows === 1 ? 102 : 56 + row * (92 / (rows - 1));
+      const lastOdd = cols === 2 && n % 2 === 1 && k === n - 1;
+      const x = cols === 1 || lastOdd ? 60 : (k % 2 === 0 ? 38 : 82);
+      out.push(suitAt(c.suitIndex, x, y, s, k));
+    }
+    return out;
+  }
+  const peaks = c.rank - 10;
+  let d = "M40 70";
+  for (let j = 0; j < peaks; j++) {
+    const w = 40 / peaks;
+    d += " L" + (40 + w * (j + 0.5)).toFixed(1) + " 52 L" + (40 + w * (j + 1)).toFixed(1) + " " + (j === peaks - 1 ? 70 : 62);
+  }
+  d += " Z";
+  return [html`<path key="c" d=${d} strokeWidth="2"/>`, suitAt(c.suitIndex, 60, 118, 2.1, "s")];
+}
+function CardFace({ cardId, reversed }) {
+  const c = DECK[cardId];
+  const corners = [[16, 16], [104, 16], [16, 184], [104, 184]];
+  return html`<svg className=${"card-face" + (reversed ? " is-reversed" : "")} viewBox="0 0 120 200" aria-hidden="true">
+    <rect className="cf-paper" x="1.5" y="1.5" width="117" height="197" rx="9"/>
+    <rect className="cf-line" x="7" y="7" width="106" height="186" rx="5"/>
+    ${corners.map((p, i) => html`<polygon key=${i} className="cf-corner" points=${starPoints(p[0], p[1], 3.2, 1.1, 4)}/>`)}
+    <text className="cf-num" x="60" y="32" textAnchor="middle">${topLabel(c)}</text>
+    <g className="cf-glyph" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.6">
+      ${c.arcana === "major" ? html`<g transform="translate(10 52)">${MAJOR_GLYPHS[c.number]}</g>` : minorArt(c)}
+    </g>
+    <text className="cf-sub" x="60" y="178" textAnchor="middle">${c.arcana === "major" ? "Major Arcana" : c.suit}</text>
+  </svg>`;
+}
+
+/* ---------------- Fan of face-down cards ---------------- */
+const GEO_WIDE = { vw: 640, vh: 250, w: 76, h: 120, top: 40, r: 560, span: 30 };
+const GEO_NARROW = { vw: 360, vh: 178, w: 64, h: 100, top: 36, r: 380, span: 22 };
+function Arc({ items, geo, picks, positions, onTap, label }) {
+  const { vw, vh, w, h, top, r, span } = geo;
+  const px = vw / 2, py = top + r;
+  return html`<svg className="arc" viewBox=${"0 0 " + vw + " " + vh} role="group" aria-label=${label}>
+    ${items.map((i, k) => {
+      const ang = items.length > 1 ? -span + k * (2 * span / (items.length - 1)) : 0;
+      const order = picks.indexOf(i), on = order >= 0;
+      const x = px - w / 2;
+      return html`<g key=${i} transform=${"rotate(" + ang.toFixed(2) + " " + px + " " + py + ")"}>
+        <g className=${"fan-card" + (on ? " is-picked" : "")} role="button" tabIndex="0"
+           aria-pressed=${on ? "true" : "false"}
+           aria-label=${on ? "Card " + (i + 1) + ", chosen as " + positions[order] : "Card " + (i + 1) + ", face down"}
+           onClick=${() => onTap(i)}
+           onKeyDown=${e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onTap(i); } }}>
+          <rect className="cb-bg" x=${x} y=${top} width=${w} height=${h} rx="7"/>
+          <rect className="cb-line" x=${x + 5} y=${top + 5} width=${w - 10} height=${h - 10} rx="4"/>
+          <polygon className="cb-star" points=${starPoints(px, top + h / 2, 8, 2.8, 4)}/>
+          <circle className="cb-star" cx=${px} cy=${top + h / 2 - 18} r="1.5"/>
+          <circle className="cb-star" cx=${px} cy=${top + h / 2 + 18} r="1.5"/>
+          ${on && html`<g><circle className="pick-dot" cx=${px} cy=${top + 19} r="10.5"/><text className="pick-num" x=${px} y=${top + 23.5} textAnchor="middle">${order + 1}</text></g>`}
+        </g>
+      </g>`;
+    })}
+  </svg>`;
+}
+function Fan({ count, picks, positions, onTap }) {
+  const narrow = useMedia("(max-width: 560px)");
+  const idx = Array.from({ length: count }, (_, i) => i);
+  if (narrow) {
+    const half = Math.ceil(count / 2);
+    return html`<div className="fan fan-two">
+      <${Arc} items=${idx.slice(0, half)} geo=${GEO_NARROW} picks=${picks} positions=${positions} onTap=${onTap} label=${"Face-down cards 1 to " + half}/>
+      <${Arc} items=${idx.slice(half)} geo=${GEO_NARROW} picks=${picks} positions=${positions} onTap=${onTap} label=${"Face-down cards " + (half + 1) + " to " + count}/>
+    </div>`;
+  }
+  return html`<div className="fan"><${Arc} items=${idx} geo=${GEO_WIDE} picks=${picks} positions=${positions} onTap=${onTap} label=${"Fan of " + count + " face-down cards"}/></div>`;
+}
+
+/* ---------------- Shared reading pieces ---------------- */
+function Spread({ cards, animate }) {
+  return html`<div className=${"spread-cards n" + cards.length}>
+    ${cards.map((c, k) => html`<figure key=${k} className="spread-card">
+      <p className="spread-pos">${c.position}</p>
+      <div className=${"card-shell" + (animate ? " animate" : "")} style=${animate ? { animationDelay: (k * 220) + "ms" } : undefined}>
+        <${CardFace} cardId=${c.cardId} reversed=${c.reversed}/>
+      </div>
+      <figcaption>
+        <div className="card-name">${c.name}</div>
+        <span className=${"orient" + (c.reversed ? " rev" : "")}>${c.reversed ? "Reversed" : "Upright"}</span>
+      </figcaption>
+    </figure>`)}
+  </div>`;
+}
+function Interpretation({ reading }) {
+  const it = reading.interpretation;
+  return html`<section className="interp" aria-label="Your reading">
+    ${it.answer && html`<div className="answer"><h2>The cards’ answer</h2><p>${it.answer}</p></div>`}
+    <h2>${it.answer ? "Reading the spread" : "Your reading"}</h2>
+    <p className="overview">${it.overview}</p>
+    ${it.cards.map((c, k) => html`<article key=${k} className="card-read">
+      <div className="mini"><${CardFace} cardId=${reading.cards[k].cardId} reversed=${reading.cards[k].reversed}/></div>
+      <div>
+        <p className="pos">${c.position}</p>
+        <h3>${c.name}${c.reversed ? ", reversed" : ""}</h3>
+        <p className="meaning">${c.meaning}</p>
+      </div>
+    </article>`)}
+    ${it.outlook && html`<div className="outlook"><h2>What may lie ahead</h2><p>${it.outlook}</p></div>`}
+    <div className="questions">
+      <h2>Questions to sit with</h2>
+      <ul>${it.reflectionQuestions.map((q, k) => html`<li key=${k}>${q}</li>`)}</ul>
+    </div>
+    ${it.closing && html`<p className="closing">${it.closing}</p>`}
+    <p className="disclaimer">Tarot offers guidance and likely directions, not certainties. Your choices shape what happens.</p>
+  </section>`;
+}
+function Notice({ kind, title, children, icon }) {
+  const ic = icon || (kind === "error" ? Icon.alert : kind === "success" ? Icon.check : Icon.info);
+  return html`<div className=${"notice notice-" + kind}>${ic}<div>${title && html`<strong>${title}</strong>`}${children}</div></div>`;
+}
+
+/* ---------------- Views ---------------- */
+function AskView({ question, setQuestion, spread, setSpread, onStart, aiStatus }) {
+  const [err, setErr] = useState("");
+  const ref = useRef(null);
+  const submit = (e) => {
+    e.preventDefault();
+    if (!question.trim()) { setErr("Enter your question to begin."); ref.current && ref.current.focus(); return; }
+    onStart();
+  };
+  return html`<section>
+    <div className="hero">
+      <${Constellation}/>
+      <h1 className="view-title" tabIndex="-1">What’s on your mind?</h1>
+      <p className="lede">Write down your question, choose a spread, and draw your cards. The cards will offer guidance.</p>
+    </div>
+    ${(aiStatus === "unavailable" || aiStatus === "offline") && html`<${Notice} kind="info" title=${aiStatus === "offline" ? "Can’t reach the LuckyCard server" : "Interpretations aren’t set up yet"}>
+      ${aiStatus === "offline"
+        ? "You can still shuffle and draw, but readings can’t be generated until the server is reachable. Check your connection or try again later."
+        : "This server doesn’t have a Claude API key configured. You can still shuffle and draw, but readings can’t be generated or saved until it’s set up."}
+    <//>`}
+    <form onSubmit=${submit} noValidate>
+      <label htmlFor="q" className="field-label">Your question</label>
+      <textarea id="q" ref=${ref} value=${question} maxLength="300" rows="3"
+        placeholder="Should I accept the job offer in Seattle?"
+        aria-invalid=${err ? "true" : "false"} aria-describedby="q-err"
+        onChange=${e => { setQuestion(e.target.value); if (err) setErr(""); }}></textarea>
+      <div className="field-meta"><span id="q-err" className="field-error" role="alert">${err}</span><span>${question.length}/300</span></div>
+      <fieldset className="spreads">
+        <legend className="field-label">Spread</legend>
+        <label className=${"spread" + (spread === "one" ? " is-on" : "")}>
+          <input type="radio" name="spread" value="one" checked=${spread === "one"} onChange=${() => setSpread("one")}/>
+          <span className="spread-art" aria-hidden="true"><i></i></span>
+          <span className="spread-name">One card</span>
+          <span className="spread-desc">A single focus for your question</span>
+        </label>
+        <label className=${"spread" + (spread === "three" ? " is-on" : "")}>
+          <input type="radio" name="spread" value="three" checked=${spread === "three"} onChange=${() => setSpread("three")}/>
+          <span className="spread-art" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span className="spread-name">Three cards</span>
+          <span className="spread-desc">Three cards read together</span>
+        </label>
+      </fieldset>
+      <button type="submit" className="btn btn-primary btn-block">${Icon.shuffle}Shuffle and draw</button>
+    </form>
+    <p className="footnote">No account needed. Readings are written by Claude and saved only in this browser.</p>
+  </section>`;
+}
+
+function DrawView({ question, spread, fan, picks, onToggle, onReshuffle, onReveal, onBack }) {
+  const need = POSITIONS[spread].length;
+  const positions = POSITIONS[spread];
+  const [hint, setHint] = useState("Tap the cards that draw your eye.");
+  const tap = (i) => {
+    if (picks.includes(i)) { onToggle(i); setHint("Card put back."); return; }
+    if (picks.length >= need) { setHint(need === 1 ? "You’ve chosen your card. Tap it again to put it back." : "You’ve chosen all three. Tap a chosen card to put it back."); return; }
+    onToggle(i);
+    const left = need - picks.length - 1;
+    setHint(left === 0 ? "Ready to reveal." : left + " more to go.");
+  };
+  const reveal = () => {
+    if (picks.length !== need) { const left = need - picks.length; setHint("Choose " + left + " more card" + (left === 1 ? "" : "s") + " first."); return; }
+    onReveal();
+  };
+  return html`<section>
+    <button className="link-back" onClick=${onBack}>${Icon.back}Edit question</button>
+    <h1 className="view-title" tabIndex="-1">${need === 1 ? "Choose one card" : "Choose three cards"}</h1>
+    <p className="q-echo">“${question.trim()}”</p>
+    <${Fan} count=${fan.length} picks=${picks} positions=${positions} onTap=${tap}/>
+    <p className="draw-hint" aria-live="polite">${hint}</p>
+    <div className="draw-bar">
+      <div className="slots">
+        ${positions.map((p, k) => html`<div key=${p} className=${"slot" + (k < picks.length ? " is-filled" : "")}><b>${p}</b><span>${k < picks.length ? "Card chosen" : "Choose a card"}</span></div>`)}
+      </div>
+      <div className="btn-row">
+        <button className="btn btn-secondary" onClick=${() => { onReshuffle(); setHint("Reshuffled. " + FAN_SIZE + " new cards laid out."); }}>${Icon.refresh}Reshuffle</button>
+        <button className="btn btn-primary" style=${{ flexGrow: 2 }} aria-disabled=${picks.length === need ? "false" : "true"} onClick=${reveal}>Reveal cards</button>
+      </div>
+    </div>
+  </section>`;
+}
+
+function ReadingView({ reading, gen, onRetry, saveState, onSave, onOpenEntry, onNew }) {
+  const saved = saveState.status === "saved";
+  const err = gen.status === "error" ? genErrorText(gen.code) : null;
+  return html`<section>
+    <p className="meta">${fmtDate(reading.createdAt)} at ${fmtTime(reading.createdAt)}, ${SPREAD_LABEL[reading.spread].toLowerCase()}</p>
+    <h1 className="view-title question-title" tabIndex="-1">“${reading.question}”</h1>
+    <${Spread} cards=${reading.cards} animate=${true}/>
+    ${gen.status === "loading" && html`<div className="status-panel" role="status">
+      <svg className="moon-loader" viewBox="0 0 34 34" aria-hidden="true"><defs><clipPath id="mc"><circle cx="17" cy="17" r="14"/></clipPath></defs><circle cx="17" cy="17" r="14" fill="currentColor"/><g clipPath="url(#mc)"><circle className="shade" cx="9" cy="17" r="14" style=${{ fill: "var(--surface)" }}/></g><circle cx="17" cy="17" r="14" fill="none" stroke="currentColor" strokeWidth="1.5"/></svg>
+      <p><strong>Reading your cards…</strong></p>
+      <p className="meta" style=${{ margin: "4px 0 0" }}>Claude is interpreting these exact cards for your question. This can take up to a minute.</p>
+    </div>`}
+    ${err && html`<div className="notice notice-error" role="alert">${Icon.alert}<div>
+      <strong>${err.title}</strong>${err.body}
+      <div className="btn-row" style=${{ marginTop: "12px" }}><button className="btn btn-secondary" onClick=${onRetry}>${Icon.refresh}Try again</button></div>
+    </div></div>`}
+    ${reading.interpretation && html`<${Interpretation} reading=${reading}/>`}
+    ${reading.interpretation && html`<div className="save-area">
+      <div aria-live="polite" className="live">
+        ${saved && html`<${Notice} kind="success" title=${saveState.existed ? "Already in your journal" : "Saved to your journal"}>${saveState.existed ? "Saving again updated the same entry." : "You can add a reflection to it anytime."}<//>`}
+        ${saveState.status === "error" && html`<${Notice} kind="error" title="Couldn’t save this reading">${saveState.message} Your reading is still here.<//>`}
+      </div>
+      <div className="btn-row">
+        <button className=${"btn " + (saved ? "btn-secondary" : "btn-primary")} onClick=${onSave}>${saved ? Icon.check : Icon.bookmark}${saved ? "Saved to journal" : "Save to journal"}</button>
+        ${saved && html`<button className="btn btn-secondary" onClick=${onOpenEntry}>Open in journal</button>`}
+        <button className="btn btn-ghost" onClick=${onNew}>New reading</button>
+      </div>
+    </div>`}
+  </section>`;
+}
+
+function JournalView({ readings, loadError, flash, onOpen, onNew }) {
+  return html`<section>
+    <h1 className="view-title" tabIndex="-1">Your journal</h1>
+    <${Notice} kind="info">Readings are saved in this browser on this device. They don’t sync to other browsers or devices, and clearing your browser data removes them.<//>
+    ${loadError && html`<${Notice} kind="error" title="Couldn’t open your journal">${loadError}<//>`}
+    ${flash && html`<div aria-live="polite"><${Notice} kind="success">${flash}<//></div>`}
+    ${readings.length === 0 ? html`<div className="empty">
+      <svg className="big" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3.5a8.5 8.5 0 1 0 5.6 13.9A7 7 0 0 1 15 3.5z" fill="currentColor"/><polygon points=${starPoints(19, 6.5, 2.6, 1, 4)} fill="currentColor"/></svg>
+      <h2>Start your first reading</h2>
+      <p>Saved readings appear here, newest first, so you can revisit them and note what happened.</p>
+      <button className="btn btn-primary" onClick=${onNew}>Start a reading</button>
+    </div>` : html`<ul className="entries">
+      ${readings.map(r => html`<li key=${r.id}><button className="entry-btn" onClick=${() => onOpen(r.id)}>
+        <span className="txt">
+          <span className="d"><span>${fmtDate(r.createdAt)}, ${fmtTime(r.createdAt)}</span><span>${r.spread === "one" ? "1 card" : "3 cards"}</span>${r.reflection ? html`<span className="tag">Reflection added</span>` : null}</span>
+          <span className="q">${r.question}</span>
+        </span>${Icon.chevron}
+      </button></li>`)}
+    </ul>`}
+  </section>`;
+}
+
+function ConfirmDialog({ question, error, onCancel, onConfirm }) {
+  const cancelRef = useRef(null), confirmRef = useRef(null);
+  useEffect(() => {
+    const prev = document.activeElement;
+    cancelRef.current && cancelRef.current.focus();
+    const onKey = (e) => {
+      if (e.key === "Escape") { e.preventDefault(); onCancel(); }
+      if (e.key === "Tab") {
+        const a = cancelRef.current, b = confirmRef.current;
+        if (e.shiftKey && document.activeElement === a) { e.preventDefault(); b.focus(); }
+        else if (!e.shiftKey && document.activeElement === b) { e.preventDefault(); a.focus(); }
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => { document.removeEventListener("keydown", onKey); prev && prev.focus && prev.focus(); };
+  }, []);
+  return html`<div className="scrim" onClick=${e => { if (e.target === e.currentTarget) onCancel(); }}>
+    <div className="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t" aria-describedby="dlg-d">
+      <h2 id="dlg-t">Delete this reading?</h2>
+      <p id="dlg-d">“${question}” and its reflection will be removed from this browser. This can’t be undone.</p>
+      ${error && html`<p className="field-error" role="alert">${error}</p>`}
+      <div className="btn-row">
+        <button ref=${cancelRef} className="btn btn-secondary" onClick=${onCancel}>Cancel</button>
+        <button ref=${confirmRef} className="btn btn-danger" onClick=${onConfirm}>Delete reading</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function EntryView({ reading, onBack, onSaveReflection, onDelete }) {
+  const [text, setText] = useState(reading ? reading.reflection || "" : "");
+  const [status, setStatus] = useState(null);
+  const [confirming, setConfirming] = useState(false);
+  const [delError, setDelError] = useState("");
+  useEffect(() => { setText(reading ? reading.reflection || "" : ""); setStatus(null); }, [reading && reading.id]);
+  if (!reading) return html`<section>
+    <button className="link-back" onClick=${onBack}>${Icon.back}Journal</button>
+    <h1 className="view-title" tabIndex="-1">Reading not found</h1>
+    <p className="lede">This reading isn’t in your journal anymore. It may have been deleted in another tab.</p>
+  </section>`;
+  const dirty = text !== (reading.reflection || "");
+  const save = () => {
+    const res = onSaveReflection(reading.id, text);
+    setStatus(res.ok ? { kind: "success", msg: "Reflection saved." } : { kind: "error", msg: res.message });
+  };
+  const confirmDelete = () => {
+    const res = onDelete(reading.id);
+    if (!res.ok) setDelError(res.message);
+  };
+  return html`<section>
+    <button className="link-back" onClick=${onBack}>${Icon.back}Journal</button>
+    <p className="meta">${fmtDate(reading.createdAt)} at ${fmtTime(reading.createdAt)}, ${SPREAD_LABEL[reading.spread].toLowerCase()}</p>
+    <h1 className="view-title question-title" tabIndex="-1">“${reading.question}”</h1>
+    <${Spread} cards=${reading.cards} animate=${false}/>
+    <${Interpretation} reading=${reading}/>
+    <section className="reflection" aria-labelledby="refl-h">
+      <h2 id="refl-h">${reading.reflection ? "Your reflection" : "Add a reflection"}</h2>
+      <p className="hint">What happened after this reading? How has your thinking changed?</p>
+      <label htmlFor="refl" className="sr-only">Reflection</label>
+      <textarea id="refl" rows="5" value=${text} placeholder="I talked it through with my partner and realized…" onChange=${e => { setText(e.target.value); setStatus(null); }}></textarea>
+      <div className="field-meta">
+        <span>${reading.reflectionUpdatedAt ? "Last saved " + fmtDate(reading.reflectionUpdatedAt) + " at " + fmtTime(reading.reflectionUpdatedAt) : "Not saved yet"}</span>
+        <span>${dirty ? "Unsaved changes" : ""}</span>
+      </div>
+      <div aria-live="polite">${status && html`<${Notice} kind=${status.kind}>${status.msg}<//>`}</div>
+      <button className="btn btn-primary" onClick=${save}>${reading.reflection ? "Save changes" : "Save reflection"}</button>
+    </section>
+    <div className="danger-zone">
+      <button className="btn btn-danger-outline" onClick=${() => { setDelError(""); setConfirming(true); }}>${Icon.trash}Delete reading</button>
+    </div>
+    ${confirming && html`<${ConfirmDialog} question=${reading.question} error=${delError} onCancel=${() => setConfirming(false)} onConfirm=${confirmDelete}/>`}
+  </section>`;
+}
+
+/* ---------------- App ---------------- */
+function App() {
+  const [view, setView] = useState("ask");
+  const [question, setQuestion] = useState("");
+  const [spread, setSpread] = useState("three");
+  const [fan, setFan] = useState([]);
+  const [picks, setPicks] = useState([]);
+  const [draft, setDraft] = useState(null);
+  const [gen, setGen] = useState({ status: "idle", code: null });
+  const [saveState, setSaveState] = useState({ status: "idle" });
+  const [readings, setReadings] = useState([]);
+  const [loadError, setLoadError] = useState("");
+  const [entryId, setEntryId] = useState(null);
+  const [flash, setFlash] = useState("");
+  const [aiStatus, setAiStatus] = useState("checking");
+  const genToken = useRef(0);
+  const firstRender = useRef(true);
+
+  const reload = useCallback(() => {
+    try { setReadings(store.load()); setLoadError(""); }
+    catch (e) { setLoadError(storageErrorText(e)); }
+  }, []);
+
+  useEffect(() => {
+    reload();
+    const onStorage = (e) => { if (e.key === STORE_KEY || e.key === null) reload(); };
+    window.addEventListener("storage", onStorage);
+    checkServer().then(setAiStatus);
+    return () => window.removeEventListener("storage", onStorage);
+  }, []);
+
+  useEffect(() => {
+    if (firstRender.current) { firstRender.current = false; return; }
+    window.scrollTo(0, 0);
+    requestAnimationFrame(() => { const h = document.querySelector(".view-title"); h && h.focus({ preventScroll: true }); });
+  }, [view, entryId]);
+
+  const go = (v) => { if (v !== "journal") setFlash(""); setView(v); };
+
+  const startDraw = () => { setFan(shuffleDeck()); setPicks([]); go("draw"); };
+  const toggle = (i) => setPicks(p => p.includes(i) ? p.filter(x => x !== i) : [...p, i]);
+
+  const generate = async (reading) => {
+    const token = ++genToken.current;
+    setGen({ status: "loading", code: null });
+    try {
+      const interpretation = await requestInterpretation(reading);
+      if (token !== genToken.current) return;
+      setDraft(d => d && d.id === reading.id ? { ...d, interpretation } : d);
+      setGen({ status: "idle", code: null });
+    } catch (e) {
+      if (token !== genToken.current) return;
+      setGen({ status: "error", code: (e && e.code) || "upstream_error" });
+    }
+  };
+
+  const reveal = () => {
+    const positions = POSITIONS[spread];
+    const cards = picks.map((fi, k) => {
+      const f = fan[fi];
+      return { cardId: f.cardId, name: DECK[f.cardId].name, reversed: f.reversed, position: positions[k] };
+    });
+    const reading = { id: newId(), createdAt: new Date().toISOString(), question: question.trim(), spread, cards, interpretation: null };
+    setDraft(reading);
+    setSaveState({ status: "idle" });
+    go("reading");
+    generate(reading);
+  };
+
+  const saveDraft = () => {
+    if (!draft || !draft.interpretation) return;
+    try {
+      const { list, existed } = store.upsert(draft);
+      setReadings(list);
+      setSaveState({ status: "saved", existed });
+    } catch (e) {
+      setSaveState({ status: "error", message: storageErrorText(e) });
+    }
+  };
+
+  const newReading = () => {
+    genToken.current++;
+    setDraft(null); setGen({ status: "idle", code: null }); setSaveState({ status: "idle" });
+    setQuestion(""); setPicks([]);
+    go("ask");
+  };
+
+  const openEntry = (id) => { setEntryId(id); go("entry"); };
+
+  const saveReflection = (id, text) => {
+    try { setReadings(store.updateReflection(id, text)); return { ok: true }; }
+    catch (e) { return { ok: false, message: storageErrorText(e) }; }
+  };
+  const deleteReading = (id) => {
+    try {
+      setReadings(store.remove(id));
+      if (draft && draft.id === id) setSaveState({ status: "idle" });
+      setEntryId(null);
+      setFlash("Reading deleted.");
+      setView("journal");
+      return { ok: true };
+    } catch (e) { return { ok: false, message: storageErrorText(e) + " The reading was not deleted." }; }
+  };
+
+  const navNew = () => { if (view === "reading" || view === "draw") newReading(); else go("ask"); };
+  const current = view === "journal" || view === "entry" ? "journal" : "new";
+
+  let body;
+  if (view === "draw") body = html`<${DrawView} question=${question} spread=${spread} fan=${fan} picks=${picks} onToggle=${toggle} onReshuffle=${() => { setFan(shuffleDeck()); setPicks([]); }} onReveal=${reveal} onBack=${() => go("ask")}/>`;
+  else if (view === "reading" && draft) body = html`<${ReadingView} reading=${draft} gen=${gen} onRetry=${() => generate(draft)} saveState=${saveState} onSave=${saveDraft} onOpenEntry=${() => openEntry(draft.id)} onNew=${newReading}/>`;
+  else if (view === "journal") body = html`<${JournalView} readings=${readings} loadError=${loadError} flash=${flash} onOpen=${openEntry} onNew=${newReading}/>`;
+  else if (view === "entry") body = html`<${EntryView} reading=${readings.find(r => r.id === entryId) || null} onBack=${() => go("journal")} onSaveReflection=${saveReflection} onDelete=${deleteReading}/>`;
+  else body = html`<${AskView} question=${question} setQuestion=${setQuestion} spread=${spread} setSpread=${setSpread} onStart=${startDraw} aiStatus=${aiStatus}/>`;
+
+  return html`<${React.Fragment}>
+    <header className="topbar"><div className="topbar-inner">
+      <button className="brand" onClick=${navNew} aria-label="LuckyCard, start a new reading">${Icon.logo}LuckyCard</button>
+      <nav className="nav" aria-label="Main">
+        <button aria-current=${current === "new" ? "page" : undefined} onClick=${navNew}>New reading</button>
+        <button aria-current=${current === "journal" ? "page" : undefined} onClick=${() => go("journal")}>Journal</button>
+      </nav>
+    </div></header>
+    <main className="page">${body}</main>
+  <//>`;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(html`<${App}/>`);
+})();
+</script>
+</body>
+</html>
