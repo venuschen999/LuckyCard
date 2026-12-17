@@ -1,0 +1,2 @@
+# LuckyCard
+Tarot reading app 
